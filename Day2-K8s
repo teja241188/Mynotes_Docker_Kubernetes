@@ -1,0 +1,6 @@
+What is the default operating system by default used into the k8s cluster?
+A) It is Container-Optimized OS with containerd, We can use ubuntu, RHEL but COS is the best for K8s
+
+In my Project, We are using 8core CPU, 32GB RAM, 512GB SSD. We will purge the logs for every 3 months.
+In K8s, In Realtime, We can say we are using 3 nodes for DEV and 5 nodes for PROD
+
