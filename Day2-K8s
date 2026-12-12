@@ -4,3 +4,50 @@ A) It is Container-Optimized OS with containerd, We can use ubuntu, RHEL but COS
 In my Project, We are using 8core CPU, 32GB RAM, 512GB SSD. We will purge the logs for every 3 months.
 In K8s, In Realtime, We can say we are using 3 nodes for DEV and 5 nodes for PROD
 
+Architecute of K8s
+------------------------
+1) kubectl -- It is utility which helps you to communicate with K8s.
+2) API Server -- The brain that handles all the requests.
+3) Controller Manager -- Adjusts cluster resources as needed.
+4) Scheduler -- Finds the best spot for workloads.
+5) kubelet -- It is a agent and it is available on all worker nodes. It will pass the information of pods health, status etc to the Master node. Runs Workloads on each machine.
+6) etcd -- Remembers everything about the cluster in key value manner. It maintaines the states of worker nodes.
+7) kube proxy -- Directs traffic to the right workloads. For Eg: We had a pod contains the applications and that should be accessible over the internet that will be achieved by kube-proxy.
+    There are 3 varieties of node proxy
+    1) Nodpod -- application should be available only with in the node, we use node pod.
+    2) Load Balancer -- If the application should be available over the internet, We will user LB.
+    3) cluster IP -- If the application should be available over the cluster, We will use Cluster IP
+ For Kube-proxy, We need to create a service 
+8) POD -- Where workloads actually run.
+9) Container Runtime -- Runs the apps inside workloads.
+
+Practise
+--------------
+docker run nginx --> Here the nginx image will get pull from docker hub.
+
+In K8s, we have to specify the image version. It is mandatory and best practice.
+                            kubectl run nginx --image=nginx:1.16
+Please find the flow of the above command.
+kubectl --> Master node --> API server --> etcd (check nginx already exists or not, If exists say already exists, If not respond to API server) --> Then Scheduler checks with--> kubelet in worker node --> Controller Manager --> Pod in worker node
+                            kubectl get po  --> Command to check the pods
+                            NAME    READY   STATUS    RESTARTS   AGE
+                            nginx   1/1     Running   0          34m
+
+                            kubectl get po -o wide --> Command to check the pods and on which node it is available.
+                            NAME    READY   STATUS    RESTARTS   AGE   IP           NODE                                        NOMINATED NODE   READINESS GATES
+                            nginx   1/1     Running   0          34m   10.1.129.4   gke-k8scluster-default-pool-aa9a93eb-776r   <none>           <none>
+
+                            kubectl describe po nginx  --> command to find the details/events  of nginx pod
+
+                            kubectl get svc --> Command to check the service                            
+                            NAME          TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+                            kubernetes    ClusterIP      34.118.224.1    <none>        443/TCP        89m
+
+kube-proxy
+------------
+Create a service,
+Goto Kubernetes cluster on Google cloud --> workloads --> select the cluster --> click on pod --> click on Expose --> select load balancer --> click on expose
+
+Command to get in to the POD
+==================================
+kubectl exec -it jenkins -- bin/bash   ==> Here we are connecting to the jenkins pod
