@@ -1,0 +1,100 @@
+Node Scaling
+-------------
+We can scale up and scale down the node.
+
+RPO:
+--------
+Recovery Point Object.
+• 15-minute RPO: A system crashes at 2:00 PM, and you restore from a backup taken at 1:45 PM or later—losing at most 15 minutes of activity.
+• 24-hour RPO: Backups run once a night; if a failure happens at noon, you could lose up to a full day's changes.
+
+One Node per Zone: 3 nodes/Zone. Total 9 Nodes
+
+Enable Cluster Autoscaler --- If we enable this, Cluster will get auto scale means nodes will get scale up
+Can we Create the cluster from local/remote machine through CMD
+---------------------------------------------------------------
+Yes we can create the cluster from command line through CMD, For that we need to install the Google cloud shell in remote machine and authenticate using gcloud auth login
+Sample YAML code of K8s Manifests for POD
+-----------------------------------
+apiVersion: v1
+//pod will get get created
+kind: Pod
+metadata:
+  name: "netflix"
+  namespace: "DEV"
+  labels:
+    app: "netflix"
+//container will get created
+spec:
+  containers:
+      -name: containers  image: "debian-slim:latest"
+       resources:
+          cpu: 200m
+          memory: 500Mi
+       requests:
+          cpu: 200m
+          memory: 200mi
+Sample deployment YAML code of K8s Manifests
+----------------------------------------------
+apiversion: v1
+kind: deployment
+Metadata
+  name: dev
+  label: webapp
+
+Namespace:
+-------------
+We will use Namespace in k8s to isolate of the resources. Lets say, If we have Dev,QA and PROD environments. We can't configure 3 different clusters for each environment due to cost issue.
+Instead we will create  different namespaces for each environment in same cluster.
+
+kubctl create ns dev  ---> creation of namespace
+kubectl get ns   ---> Show List of namespaces
+
+We can also create the namespace using yaml file as follows
+//qa.yaml
+---
+apiVersion: v1
+  kind: Namespace
+metadata:
+  name: qa
+...
+How to create the namespace using yaml file ?
+kubectl create -f qa.yaml   --> If you are creating the namespace for the first time, We will use create
+          (or)
+kubectl apply -f qa.yaml --> If you had done any changes to the file and rerunning u should use apply.
+
+pods in a node can communicate with each other via static IP. But it is not best practice, Bcoz if pod goes down and another pod will get created with different IP.
+Solution for this issue is, create a service and establish the communication. service wont get crash, bcoz there wont be any load on service.
+
+This service is the feature of kubernetes to provide a permanent connection. as kubernetes is designed for self healing and scaling, so pod ip can be changed and you may
+lost the connection if ip changed and required to config the new ip again
+
+Problem:
+-----------
+There are already 3 pods, If we want to add 2 more pods and those added pods to be managed. It should be done by Deployment.
+
+Deployment
+----------------
+Deployments are set of identical pods.
+
+kubectl create deployment nginxdeploy --image=nginx
+kubectl get deploy
+
+If we delete a pod which was created using deployment, The new pod will get created immediately after deletion.
+If we cant to create more replicas of pods using deployment, For that goto google console --> k8s engine --> workload --> select pod --> actions --> replicas --> 3 desired value
+
+Problem
+-------------
+If the same kind of pod get crash, Deployment will create the new pod with same configuration.
+For eg: nginx pod got crashed, nginx pod will get create.
+Here Statefulsets helps to create diff pods.
+
+Statefulset
+----------------
+StatefulSet are like deployments, but they assign unique identifiers to pods.
+For Eg:
+Netflix, User have different subscription. so different POD is required for different user. like 4k, 1080P, 720p. It is different from subscription to subscription.
+
+Eg for Deployment ---- All boys interns 
+Eg for Statefull --- Juniors, Boys, girls interns
+ 
